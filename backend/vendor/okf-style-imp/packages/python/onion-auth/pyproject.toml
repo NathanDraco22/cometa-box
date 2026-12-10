@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "onion-auth"
+version = "0.1.0"
+description = "Reusable FastAPI authentication, JWT, Argon2 password hashing, and sequential CounterManager ID package for Onion Architecture."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "argon2-cffi>=25.1.0",
+    "cryptography>=44.0.0",
+    "fastapi>=0.115.0",
+    "pydantic>=2.10.0",
+    "pyjwt>=2.10.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx>=0.28.0",
+    "pytest>=8.3.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/onion_auth"]

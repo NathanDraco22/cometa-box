@@ -1,6 +1,7 @@
-# Build from the repository root so the path dependencies can be copied:
+# Build from the backend directory after syncing local path dependencies:
 #
-#   docker build -f backend/Dockerfile .
+#   ./scripts/sync_vendor_packages.ps1
+#   docker build .
 #
 FROM python:3.13-slim-bookworm
 
@@ -15,16 +16,16 @@ RUN pip install --no-cache-dir uv
 #   ../okf-style-imp/packages/python/onion-auth
 # Resolved from /home/server they point to /home/packages/... and
 # /home/okf-style-imp/..., so the monorepo layout is mirrored under /home.
-COPY backend/pyproject.toml ./pyproject.toml
-COPY backend/uv.lock ./uv.lock
-COPY backend/README.md ./README.md
-COPY packages/python/appointment_business /home/packages/python/appointment_business
-COPY okf-style-imp/packages/python/onion-auth /home/okf-style-imp/packages/python/onion-auth
+COPY pyproject.toml ./pyproject.toml
+COPY uv.lock ./uv.lock
+COPY README.md ./README.md
+COPY vendor/packages/python/appointment_business /home/packages/python/appointment_business
+COPY vendor/okf-style-imp/packages/python/onion-auth /home/okf-style-imp/packages/python/onion-auth
 
 RUN uv sync --frozen --no-dev
 
 # Application code only; do not copy backend/.venv or caches from the host.
-COPY backend/app ./app
+COPY app ./app
 
 EXPOSE 8080
 

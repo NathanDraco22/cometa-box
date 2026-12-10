@@ -1,0 +1,69 @@
+from collections.abc import Sequence
+from typing import Any
+
+from fastapi import APIRouter, HTTPException, Request, status
+
+from onion_auth.api_keys_controller import ApiKeysController
+from onion_auth.models import (
+    ApiKeyListResponse,
+    ApiKeyPublic,
+    CreateApiKey,
+    CreatedApiKeyResponse,
+    ToggleApiKeyRequest,
+)
+
+
+def create_api_keys_router(
+    controller: ApiKeysController,
+    *,
+    dependencies: Sequence[Any] | None = None,
+    tag: str = "apiKeysV1",
+    prefix: str = "",
+) -> APIRouter:
+    """Crea un APIRouter FastAPI para administración de API Keys."""
+    router = APIRouter(
+        prefix=prefix,
+        tags=[tag],
+        dependencies=list(dependencies) if dependencies else None,
+    )
+
+    @router.get("", response_model=ApiKeyListResponse)
+    async def get_all_api_keys() -> ApiKeyListResponse:
+        return await controller.get_all_api_keys()
+
+    @router.post(
+        "",
+        response_model=CreatedApiKeyResponse,
+        status_code=status.HTTP_201_CREATED,
+    )
+    async def create_api_key(
+        create_dto: CreateApiKey, req: Request
+    ) -> CreatedApiKeyResponse:
+        created_by = getattr(req.state, "user_id", None)
+        return await controller.create_api_key(
+            create_dto, created_by=created_by
+        )
+
+    @router.patch("/{key_id}/toggle", response_model=ApiKeyPublic)
+    async def toggle_api_key_status(
+        key_id: str, body: ToggleApiKeyRequest
+    ) -> ApiKeyPublic:
+        result = await controller.toggle_api_key_status(key_id, body.isActive)
+        if result is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Llave de API no encontrada",
+            )
+        return result
+
+    @router.delete("/{key_id}", response_model=ApiKeyPublic)
+    async def delete_api_key(key_id: str) -> ApiKeyPublic:
+        result = await controller.delete_api_key(key_id)
+        if result is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Llave de API no encontrada",
+            )
+        return result
+
+    return router
