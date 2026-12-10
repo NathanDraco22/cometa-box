@@ -1,0 +1,16 @@
+name: appointment_business
+description: Pure Dart business package for the appointment project.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  bloc: ^9.0.0
+  equatable: ^2.0.7
+  http: ^1.2.2
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

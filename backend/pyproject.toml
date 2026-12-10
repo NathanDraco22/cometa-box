@@ -1,0 +1,47 @@
+[project]
+name = "backend"
+version = "0.1.1"
+description = "backend API"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "appointment-business",
+    "fastapi[standard]>=0.165.0",
+    "httpx>=0.28.1",
+    "onion-auth",
+    "pymongo>=4.20.1",
+    "python-dateutil>=4.0.0",
+    "python-dotenv>=1.2.2",
+]
+
+[dependency-groups]
+dev = [
+    "onion",
+    "pytest-asyncio>=1.5.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "ty>=0.0.110",
+]
+
+[tool.uv.sources]
+appointment-business = { path = "../packages/python/appointment_business", editable = true }
+onion = { git = "https://github.com/NathanDraco22/onion-cli.git" }
+onion-auth = { path = "../okf-style-imp/packages/python/onion-auth", editable = true }
+
+[tool.pytest.ini_options]
+pythonpath = ["app", "../packages/python/appointment_business/src"]
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ty.environment]
+extra-paths = ["app", "../packages/python/appointment_business/src"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "api",
+    "app_lifespan",
+    "appointment_business",
+    "core",
+    "main",
+    "middleware",
+    "responses",
+]
