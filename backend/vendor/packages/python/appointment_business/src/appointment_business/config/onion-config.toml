@@ -1,2 +1,0 @@
-# Don't edit this file manually, it's managed by Onion CLI
-mongo-collections = [ "ProductAccounts", "Invoices", "ProductMovements", "InvoiceCancellationRequests", "Branches", "Products", "AppSettings", "BankAccounts", "ReceiptCancellationRequests", "CoreSettings", "Devolutions", "CashMovements",]

@@ -96,7 +96,7 @@ appointment_project/
 ### Regla de dependencia
 
 ```text
-backend/app  →  packages/python/appointment_business  →  onion-auth
+backend/app  →  backend/packages/appointment_business  →  backend/packages/onion-auth
 ```
 
 El paquete Python **nunca** importa de `backend/`.
@@ -136,7 +136,7 @@ Internamente ejecuta:
 
 ```bash
 onion repo-mongo <entity> --version <n> \
-  --output-dir ../packages/python/appointment_business/src/appointment_business
+  --output-dir packages/appointment_business/src/appointment_business
 
 onion router <entity> --version <n> --output-dir app
 ```
@@ -176,7 +176,7 @@ El paquete Dart es **Pure Dart**: solo `bloc`, `equatable` y `http`. Nunca
 Toda decisión de negocio pura, repetida o compuesta vive en una clase
 **Policy** inmutable:
 
-- Backend/package Python: `packages/python/appointment_business/src/appointment_business/core/policies/<dominio>/<nombre>_policy.py`
+- Backend/package Python: `backend/packages/appointment_business/src/appointment_business/core/policies/<dominio>/<nombre>_policy.py`
 - Dart: `packages/dart/appointment_business/lib/src/core/policies/<dominio>/<nombre>_policy.dart`
 
 Reglas:
@@ -261,7 +261,7 @@ Esta es una regla del proyecto:
 Ubicación:
 
 ```text
-packages/python/appointment_business/tests/
+backend/packages/appointment_business/tests/
 ```
 
 Cubre:
@@ -276,7 +276,7 @@ Cubre:
 Comando:
 
 ```bash
-cd packages/python/appointment_business
+cd backend/packages/appointment_business
 uv sync
 uv run pytest -q
 uv run ruff check tests src
@@ -312,6 +312,13 @@ Comando:
 ```bash
 cd backend
 uv run pytest -q
+```
+
+Además, antes de cerrar cualquier cambio en `backend/` (incluyendo `backend/packages/appointment_business/`), es obligatorio verificar la importación real del entrypoint FastAPI (igual que `fastapi run` en producción):
+
+```powershell
+cd backend/app
+uv run python -c "import main; print(main.app.title)"
 ```
 
 El backend sí puede importar `appointment_business`.
@@ -647,8 +654,8 @@ Reglas:
 cd backend
 uv sync
 uv run pytest -q
-uv run ruff check app test ../packages/python/appointment_business/src
-uv run ty check app ../packages/python/appointment_business/src
+uv run ruff check app test packages/appointment_business/src
+uv run ty check app packages/appointment_business/src
 uv run python scripts/export_openapi.py
 uv run uvicorn app.main:app --reload
 ```
@@ -656,7 +663,7 @@ uv run uvicorn app.main:app --reload
 ### Package Python
 
 ```bash
-cd packages/python/appointment_business
+cd backend/packages/appointment_business
 uv sync
 uv run pytest -q
 ```

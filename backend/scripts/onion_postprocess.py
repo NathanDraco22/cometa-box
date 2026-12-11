@@ -28,9 +28,8 @@ PROJECT_ROOT = BACKEND_ROOT.parent
 
 BACKEND_APP = BACKEND_ROOT / "app"
 PACKAGE_ROOT = (
-    PROJECT_ROOT
+    BACKEND_ROOT
     / "packages"
-    / "python"
     / "appointment_business"
     / "src"
     / "appointment_business"

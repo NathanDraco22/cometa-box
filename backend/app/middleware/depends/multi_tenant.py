@@ -18,6 +18,7 @@ from appointment_business.core.tenant import (
     set_tenant,
 )
 from appointment_business.services.mongo_service import MongoService
+from core.services_initializer import is_mongo_initialized
 
 TENANT_HEADER = "X-Servin"
 TENANT_ALIAS_HEADER = "X-Tenant-Nickname"
@@ -83,7 +84,7 @@ async def require_tenant(request: Request) -> AsyncIterator[None]:
     request.state.tenant = nickname
     request.state.branch_id = branch_id
     try:
-        if MongoService().client is not None:
+        if is_mongo_initialized() and MongoService().client is not None:
             await ensure_tenant_indexes(nickname)
         yield
     finally:

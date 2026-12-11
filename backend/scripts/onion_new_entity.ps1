@@ -6,7 +6,7 @@
     The business layers of this project do NOT live in backend/app. They live in
     the external Python package:
 
-        <project-root>/packages/python/appointment_business/src/appointment_business
+        backend/packages/appointment_business/src/appointment_business
 
     Therefore the repository/collection is generated inside that package, while
     the API router (if requested) is generated inside backend/app.
@@ -49,7 +49,7 @@ $ErrorActionPreference = "Stop"
 $scriptDir = $PSScriptRoot
 $backendDir = Split-Path -Parent $scriptDir
 $projectRoot = Split-Path -Parent $backendDir
-$packageDir = Join-Path $projectRoot "packages/python/appointment_business/src/appointment_business"
+$packageDir = Join-Path $backendDir "packages/appointment_business/src/appointment_business"
 $routerRelativePath = "app/api/v$Version/router.py"
 $routerPath = Join-Path $backendDir $routerRelativePath
 

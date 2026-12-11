@@ -22,6 +22,10 @@ async def test_require_tenant_skips_index_sync_when_no_mongo_client():
     request = _build_request("acme")
     with (
         patch(
+            "app.middleware.depends.multi_tenant.is_mongo_initialized",
+            return_value=True,
+        ),
+        patch(
             "app.middleware.depends.multi_tenant.MongoService",
             return_value=SimpleNamespace(client=None),
         ),
@@ -40,6 +44,10 @@ async def test_require_tenant_skips_index_sync_when_no_mongo_client():
 async def test_require_tenant_triggers_index_sync_when_mongo_client_active():
     request = _build_request("acme")
     with (
+        patch(
+            "app.middleware.depends.multi_tenant.is_mongo_initialized",
+            return_value=True,
+        ),
         patch(
             "app.middleware.depends.multi_tenant.MongoService",
             return_value=SimpleNamespace(client=object()),

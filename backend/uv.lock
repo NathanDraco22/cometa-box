@@ -52,7 +52,7 @@ wheels = [
 [[package]]
 name = "appointment-business"
 version = "0.1.0"
-source = { editable = "../packages/python/appointment_business" }
+source = { editable = "packages/appointment_business" }
 dependencies = [
     { name = "httpx" },
     { name = "onion-auth" },
@@ -64,7 +64,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = ">=0.28.1" },
-    { name = "onion-auth", editable = "../okf-style-imp/packages/python/onion-auth" },
+    { name = "onion-auth", editable = "packages/onion-auth" },
     { name = "pydantic", specifier = ">=2.10" },
     { name = "pymongo", specifier = ">=4.20.1" },
     { name = "python-dateutil", specifier = ">=4.0.0" },
@@ -158,10 +158,10 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "appointment-business", editable = "../packages/python/appointment_business" },
+    { name = "appointment-business", editable = "packages/appointment_business" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.165.0" },
     { name = "httpx", specifier = ">=0.28.1" },
-    { name = "onion-auth", editable = "../okf-style-imp/packages/python/onion-auth" },
+    { name = "onion-auth", editable = "packages/onion-auth" },
     { name = "pymongo", specifier = ">=4.20.1" },
     { name = "python-dateutil", specifier = ">=4.0.0" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
@@ -972,7 +972,7 @@ dependencies = [
 [[package]]
 name = "onion-auth"
 version = "0.1.0"
-source = { editable = "../okf-style-imp/packages/python/onion-auth" }
+source = { editable = "packages/onion-auth" }
 dependencies = [
     { name = "argon2-cffi" },
     { name = "cryptography" },
