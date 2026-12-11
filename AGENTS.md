@@ -405,10 +405,12 @@ Nunca al revés: un test del package Python no debe importar `backend/`.
   - Ambos se verifican con `SERVICE_PUBLIC_KEY_PATH`
     (o `app/config/service_public_key.pem`) vía
     `TokenManager.super_token_verify`.
-- **Provisioning:** síncrono e idempotente: contexto, índices del tenant,
-  admin inicial (`ownerName` / `DEFAULT_ADMIN_PASSWORD`, default `12345`),
-  `AppSettings` singleton con defaults (Telegram, módulos, monedas, impuestos
-  y etiquetas de precio) y `CoreSettings.provisionedAt`.
+- **Provisioning:** en `BackgroundTasks` (responde 200 inmediato tras
+  persistir `CoreSettings`, igual que `serum_app_back`, para evitar HTTP 499);
+  idempotente: contexto, índices del tenant, admin inicial (`ownerName` /
+  `DEFAULT_ADMIN_PASSWORD`, default `12345`), `AppSettings` singleton con
+  defaults (Telegram, módulos, monedas, impuestos y etiquetas de precio) y
+  `CoreSettings.provisionedAt`.
 - **Estado:** `GET /api/v1/auths/servin-status` devuelve `nickname`,
   `isActive`, `isMultiBranch`, `isUsingExpirationDate`. `isActive=false` se
   acepta y es solo informativo.

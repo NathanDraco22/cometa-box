@@ -38,7 +38,6 @@ class MongoService:
 
     async def init_service(self) -> None:
         self._get_client()
-        await self.create_indexes()
 
     def get_collection(
         self,

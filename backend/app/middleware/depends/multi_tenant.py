@@ -84,7 +84,11 @@ async def require_tenant(request: Request) -> AsyncIterator[None]:
     request.state.tenant = nickname
     request.state.branch_id = branch_id
     try:
-        if is_mongo_initialized() and MongoService().client is not None:
+        if (
+            is_mongo_initialized()
+            and MongoService().client is not None
+            and not request.url.path.startswith("/api/v1/core-settings")
+        ):
             await ensure_tenant_indexes(nickname)
         yield
     finally:

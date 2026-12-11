@@ -1,7 +1,7 @@
 import logging
 from typing import Any
 
-from fastapi import HTTPException, status
+from fastapi import BackgroundTasks, HTTPException, status
 
 from appointment_business.core.tenant import current_tenant
 from appointment_business.core.tenant.provision_tenant import provision_tenant
@@ -64,8 +64,31 @@ class CoreSettingsController:
                 ),
             ) from error
 
+    async def _provision_background(
+        self, tenant: str, decoded: DecodedCoreSetting
+    ) -> None:
+        try:
+            await self.provisioning(
+                tenant,
+                owner_name=decoded.ownerName,
+                telegram_chat_id=decoded.telegramChatId,
+            )
+        except Exception:
+            logger.exception("Background tenant provisioning failed for %s", tenant)
+
+    async def _schedule_or_run_provision(
+        self,
+        tenant: str,
+        decoded: DecodedCoreSetting,
+        background_tasks: BackgroundTasks | None,
+    ) -> None:
+        if background_tasks is not None:
+            background_tasks.add_task(
+                self._provision_background, tenant, decoded
+            )
+        else:
+            await self._provision(tenant, decoded)
     async def _sync_telegram(self, decoded: DecodedCoreSetting) -> None:
-        """Best-effort refresh of the tenant Telegram chat id."""
 
         if not decoded.telegramChatId:
             return
@@ -84,6 +107,8 @@ class CoreSettingsController:
         self,
         body: ActivateCoreSettingRequest,
         id_token_payload: dict[str, Any],
+        *,
+        background_tasks: BackgroundTasks | None = None,
     ) -> DecodedCoreSetting:
         tenant = self._require_tenant()
 
@@ -108,7 +133,9 @@ class CoreSettingsController:
         )
 
         if record.provisionedAt is None:
-            await self._provision(tenant, decoded)
+            await self._schedule_or_run_provision(
+                tenant, decoded, background_tasks
+            )
         else:
             await self._sync_telegram(decoded)
 
@@ -119,6 +146,8 @@ class CoreSettingsController:
         nickname: str,
         body: UpdateCoreSettingRequest,
         id_token_payload: dict[str, Any],
+        *,
+        background_tasks: BackgroundTasks | None = None,
     ) -> DecodedCoreSetting:
         tenant = self._require_tenant()
 
@@ -155,7 +184,9 @@ class CoreSettingsController:
         )
 
         if updated.provisionedAt is None:
-            await self._provision(tenant, decoded)
+            await self._schedule_or_run_provision(
+                tenant, decoded, background_tasks
+            )
         else:
             await self._sync_telegram(decoded)
 

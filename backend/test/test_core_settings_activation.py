@@ -367,7 +367,7 @@ def test_activation_requires_tenant_header(
     assert response.json()["code"] == "TENANT_REQUIRED"
 
 
-def test_provisioning_failure_returns_500_and_retry_succeeds(
+def test_provisioning_failure_in_background_leaves_pending_and_retry_succeeds(
     client: TestClient,
     signing_key: Ed25519PrivateKey,
     activation: Activation,
@@ -381,8 +381,7 @@ def test_provisioning_failure_returns_500_and_retry_succeeds(
         json=body,
     )
 
-    assert failed.status_code == 500
-    assert failed.json()["code"] == "CORE_SETTING_PROVISION_FAILED"
+    assert failed.status_code == 200
     assert activation.repo.records[TENANT].provisionedAt is None
 
     retried = client.post(
