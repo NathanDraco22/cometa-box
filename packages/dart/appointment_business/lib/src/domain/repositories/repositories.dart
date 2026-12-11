@@ -15,4 +15,5 @@ export 'product_movements_repository.dart';
 export 'products_repository.dart';
 export 'receipt_cancellation_requests_repository.dart';
 export 'receipts_repository.dart';
+export 'servin_repository.dart';
 export 'users_repository.dart';

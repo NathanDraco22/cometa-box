@@ -80,12 +80,31 @@ class CoreSettingsRepository:
         return CoreSettingInDb.model_validate(result)
 
     async def mark_provisioned(
-        self, nickname: str, timestamp: int | None = None
+        self,
+        nickname: str,
+        timestamp: int | None = None,
+        *,
+        index_version: int | None = None,
     ) -> CoreSettingInDb | None:
         now = timestamp or TimeTools.get_now_in_milliseconds()
+        fields: dict[str, object] = {"provisionedAt": now, "updatedAt": now}
+        if index_version is not None:
+            fields["indexVersion"] = index_version
         result = await self.core_settings_ds.update_core_setting_by_nickname(
             nickname,
-            {"provisionedAt": now, "updatedAt": now},
+            fields,
+        )
+        if result is None:
+            return None
+        return CoreSettingInDb.model_validate(result)
+
+    async def mark_index_version(
+        self, nickname: str, index_version: int
+    ) -> CoreSettingInDb | None:
+        now = TimeTools.get_now_in_milliseconds()
+        result = await self.core_settings_ds.update_core_setting_by_nickname(
+            nickname,
+            {"indexVersion": index_version, "updatedAt": now},
         )
         if result is None:
             return None

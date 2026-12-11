@@ -15,4 +15,5 @@ export 'product_movements_data_source.dart';
 export 'products_data_source.dart';
 export 'receipt_cancellation_requests_data_source.dart';
 export 'receipts_data_source.dart';
+export 'servin_data_source.dart';
 export 'users_data_source.dart';

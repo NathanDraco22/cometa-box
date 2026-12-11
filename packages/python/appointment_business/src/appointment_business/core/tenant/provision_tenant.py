@@ -12,7 +12,12 @@ import logging
 import os
 
 from appointment_business.core.default_values import create_default_branch
-from appointment_business.core.tenant import reset_tenant, set_tenant
+from appointment_business.core.tenant import (
+    INDEX_VERSION,
+    mark_tenant_index_synced,
+    reset_tenant,
+    set_tenant,
+)
 from appointment_business.repos.v1.app_settings import AppSettingsRepository
 from appointment_business.repos.v1.core_settings import CoreSettingsRepository
 from appointment_business.repos.v1.users import CreateUser, UsersRepository
@@ -58,7 +63,11 @@ async def provision_tenant(
             general_chat_id=telegram_chat_id
         )
 
-        await CoreSettingsRepository.get_instance().mark_provisioned(nickname)
+        core_settings_repo = CoreSettingsRepository.get_instance()
+        await core_settings_repo.mark_provisioned(nickname)
+        if hasattr(core_settings_repo, "mark_index_version"):
+            await core_settings_repo.mark_index_version(nickname, INDEX_VERSION)
+        mark_tenant_index_synced(nickname, INDEX_VERSION)
     finally:
         reset_tenant(token)
 

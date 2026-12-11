@@ -39,6 +39,7 @@ export 'src/domain/models/product_model/product_model.dart';
 export 'src/domain/models/product_movement_model/product_movement_model.dart';
 export 'src/domain/models/receipt_cancellation_request_model/receipt_cancellation_request_model.dart';
 export 'src/domain/models/receipt_model/receipt_model.dart';
+export 'src/domain/models/servin/public_servin_model.dart';
 export 'src/domain/models/user_model/user_model.dart';
 export 'src/domain/query_params/query_params.dart';
 export 'src/domain/repositories/repositories.dart';

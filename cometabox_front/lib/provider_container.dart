@@ -64,6 +64,9 @@ class ProviderContainer extends StatelessWidget {
         RepositoryProvider<ReceiptsRepository>.value(
           value: dependencies.receiptsRepository,
         ),
+        RepositoryProvider<ServinRepository>.value(
+          value: dependencies.servinRepository,
+        ),
         RepositoryProvider<UsersRepository>.value(
           value: dependencies.usersRepository,
         ),

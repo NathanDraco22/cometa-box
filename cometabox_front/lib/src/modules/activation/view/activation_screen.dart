@@ -36,10 +36,19 @@ class _ActivationScreenState extends State<ActivationScreen> {
     if (!_controller.validate()) return;
     _controller.setSubmitting(true);
     try {
-      await context.read<AppSessionCubit>().activateServin(
-        baseUrl: _controller.normalizedBaseUrl,
-        nickname: _controller.normalizedNickname,
-      );
+      final sessionCubit = context.read<AppSessionCubit>();
+      if (_controller.useManualUrl) {
+        await sessionCubit.activateServin(
+          baseUrl: _controller.normalizedBaseUrl,
+          nickname: _controller.normalizedNickname,
+        );
+      } else {
+        await sessionCubit.activateWithOtp(
+          nickname: _controller.normalizedNickname,
+          apiKey: _controller.normalizedApiKey,
+          originServerUrl: _controller.resolvedOriginServerUrl,
+        );
+      }
     } finally {
       if (mounted) {
         _controller.setSubmitting(false);
@@ -119,37 +128,114 @@ class _ActivationScreenState extends State<ActivationScreen> {
                               ),
                               const SizedBox(height: 24),
                               TextFormField(
-                                controller: _controller.baseUrlController,
-                                enabled: !isBusy,
-                                keyboardType: TextInputType.url,
-                                textInputAction: TextInputAction.next,
-                                validator: _controller.validateBaseUrl,
-                                decoration: const InputDecoration(
-                                  labelText: 'URL del servidor',
-                                  hintText: 'https://api.cometabox.com',
-                                  prefixIcon: Icon(Icons.dns_outlined),
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              TextFormField(
                                 controller: _controller.nicknameController,
                                 enabled: !isBusy,
-                                textInputAction: TextInputAction.done,
+                                textInputAction: TextInputAction.next,
                                 validator: _controller.validateNickname,
-                                onFieldSubmitted: (_) =>
-                                    isBusy ? null : _submit(),
                                 decoration: const InputDecoration(
                                   labelText: 'Nickname del Servin',
                                   hintText: 'mi-empresa',
                                   prefixIcon: Icon(Icons.storefront_outlined),
                                 ),
                               ),
+                              const SizedBox(height: 16),
+                              if (!_controller.useManualUrl) ...[
+                                TextFormField(
+                                  controller: _controller.apiKeyController,
+                                  enabled: !isBusy,
+                                  obscureText: _controller.obscureApiKey,
+                                  textInputAction:
+                                      _controller.hasEnvOriginServerUrl
+                                      ? TextInputAction.done
+                                      : TextInputAction.next,
+                                  validator: _controller.validateApiKey,
+                                  onFieldSubmitted: (_) {
+                                    if (!isBusy &&
+                                        _controller.hasEnvOriginServerUrl) {
+                                      _submit();
+                                    }
+                                  },
+                                  decoration: InputDecoration(
+                                    labelText: 'Código OTP o API Key',
+                                    hintText: '123456',
+                                    prefixIcon: const Icon(
+                                      Icons.pin_outlined,
+                                    ),
+                                    suffixIcon: IconButton(
+                                      onPressed: isBusy
+                                          ? null
+                                          : _controller.toggleObscureApiKey,
+                                      icon: Icon(
+                                        _controller.obscureApiKey
+                                            ? Icons.visibility_outlined
+                                            : Icons.visibility_off_outlined,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (!_controller.hasEnvOriginServerUrl) ...[
+                                  const SizedBox(height: 16),
+                                  TextFormField(
+                                    controller:
+                                        _controller.originServerUrlController,
+                                    enabled: !isBusy,
+                                    keyboardType: TextInputType.url,
+                                    textInputAction: TextInputAction.done,
+                                    validator:
+                                        _controller.validateOriginServerUrl,
+                                    onFieldSubmitted: (_) =>
+                                        isBusy ? null : _submit(),
+                                    decoration: const InputDecoration(
+                                      labelText: 'URL de Service Manager',
+                                      hintText: 'https://sm.cometabox.com',
+                                      prefixIcon: Icon(Icons.hub_outlined),
+                                    ),
+                                  ),
+                                ],
+                              ] else ...[
+                                TextFormField(
+                                  controller: _controller.baseUrlController,
+                                  enabled: !isBusy,
+                                  keyboardType: TextInputType.url,
+                                  textInputAction: TextInputAction.done,
+                                  validator: _controller.validateBaseUrl,
+                                  onFieldSubmitted: (_) =>
+                                      isBusy ? null : _submit(),
+                                  decoration: const InputDecoration(
+                                    labelText: 'URL del servidor',
+                                    hintText: 'https://api.cometabox.com',
+                                    prefixIcon: Icon(Icons.dns_outlined),
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 12),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton.icon(
+                                  onPressed: isBusy
+                                      ? null
+                                      : () => _controller.setUseManualUrl(
+                                          !_controller.useManualUrl,
+                                        ),
+                                  icon: Icon(
+                                    _controller.useManualUrl
+                                        ? Icons.pin_outlined
+                                        : Icons.dns_outlined,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    _controller.useManualUrl
+                                        ? 'Usar Código OTP / API Key'
+                                        : 'Activar con URL directa (avanzado)',
+                                  ),
+                                ),
+                              ),
                               if (errorMessage != null &&
                                   errorMessage.isNotEmpty) ...[
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 12),
                                 ErrorBanner(message: errorMessage),
                               ],
-                              const SizedBox(height: 22),
+                              const SizedBox(height: 20),
                               FilledButton(
                                 onPressed: isBusy ? null : _submit,
                                 child: isBusy

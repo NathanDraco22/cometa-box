@@ -19,14 +19,18 @@ class AppSessionCubit extends Cubit<AppSessionState> {
     required AuthRepository authRepository,
     required BranchesRepository branchesRepository,
     required AppConfigManager configManager,
+    ServinRepository? servinRepository,
   }) : _authRepository = authRepository,
        _branchesRepository = branchesRepository,
        _configManager = configManager,
+       _servinRepository =
+           servinRepository ?? ServinRepository(ServinDataSource()),
        super(const AppSessionState());
 
   final AuthRepository _authRepository;
   final BranchesRepository _branchesRepository;
   final AppConfigManager _configManager;
+  final ServinRepository _servinRepository;
   final _ServinStatusHttpClient _statusClient = _ServinStatusHttpClient();
 
   Future<void> initialize() async {
@@ -135,6 +139,39 @@ class AppSessionCubit extends Cubit<AppSessionState> {
         clearError: true,
       ),
     );
+  }
+
+  Future<bool> activateWithOtp({
+    required String nickname,
+    required String apiKey,
+    String? originServerUrl,
+  }) async {
+    emit(
+      state.copyWith(status: AppSessionStatus.authenticating, clearError: true),
+    );
+
+    try {
+      final servin = await _servinRepository.getActiveServin(
+        apiKey: apiKey,
+        nickname: nickname,
+        originServerUrl: originServerUrl,
+      );
+      if (servin.url.isEmpty) {
+        throw StateError('Service Manager no devolvió la URL del Servin.');
+      }
+      return await activateServin(
+        baseUrl: servin.url,
+        nickname: servin.nickname.isNotEmpty ? servin.nickname : nickname,
+      );
+    } catch (error) {
+      emit(
+        state.copyWith(
+          status: AppSessionStatus.unactivated,
+          error: ApiError.fromException(error),
+        ),
+      );
+      return false;
+    }
   }
 
   Future<bool> activateServin({

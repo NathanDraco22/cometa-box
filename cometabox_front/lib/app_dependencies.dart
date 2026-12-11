@@ -27,6 +27,7 @@ class AppDependencies {
     required this.productsRepository,
     required this.receiptCancellationRequestsRepository,
     required this.receiptsRepository,
+    required this.servinRepository,
     required this.usersRepository,
   });
 
@@ -70,6 +71,7 @@ class AppDependencies {
           ReceiptCancellationRequestsDataSource(),
         );
     final receiptsRepository = ReceiptsRepository(ReceiptsDataSource());
+    final servinRepository = ServinRepository(ServinDataSource());
     final usersRepository = UsersRepository(UsersDataSource());
 
     // Cubits globales (GetIt)
@@ -77,6 +79,7 @@ class AppDependencies {
       authRepository: authRepository,
       branchesRepository: branchesRepository,
       configManager: configManager,
+      servinRepository: servinRepository,
     );
     final appSettingsCubit = AppSettingsCubit(appSettingsRepository);
 
@@ -107,6 +110,7 @@ class AppDependencies {
       receiptCancellationRequestsRepository:
           receiptCancellationRequestsRepository,
       receiptsRepository: receiptsRepository,
+      servinRepository: servinRepository,
       usersRepository: usersRepository,
     );
   }
@@ -130,5 +134,6 @@ class AppDependencies {
   final ReceiptCancellationRequestsRepository
   receiptCancellationRequestsRepository;
   final ReceiptsRepository receiptsRepository;
+  final ServinRepository servinRepository;
   final UsersRepository usersRepository;
 }

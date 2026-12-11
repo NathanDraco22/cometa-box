@@ -12,7 +12,12 @@ from collections.abc import AsyncIterator
 
 from fastapi import HTTPException, Request, status
 
-from appointment_business.core.tenant import reset_tenant, set_tenant
+from appointment_business.core.tenant import (
+    ensure_tenant_indexes,
+    reset_tenant,
+    set_tenant,
+)
+from appointment_business.services.mongo_service import MongoService
 
 TENANT_HEADER = "X-Servin"
 TENANT_ALIAS_HEADER = "X-Tenant-Nickname"
@@ -78,6 +83,8 @@ async def require_tenant(request: Request) -> AsyncIterator[None]:
     request.state.tenant = nickname
     request.state.branch_id = branch_id
     try:
+        if MongoService().client is not None:
+            await ensure_tenant_indexes(nickname)
         yield
     finally:
         reset_tenant(token)

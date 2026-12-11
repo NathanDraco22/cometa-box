@@ -36,5 +36,6 @@ class UpdateCoreSetting(BaseModel):
 class CoreSettingInDb(BaseCoreSetting):
     id: str
     provisionedAt: int | None = None
+    indexVersion: int = 0
     createdAt: int
     updatedAt: int | None = None
